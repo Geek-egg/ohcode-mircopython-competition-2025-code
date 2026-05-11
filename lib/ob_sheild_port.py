@@ -1,4 +1,0 @@
-PORT_A = 5
-PORT_B = 1 
-PORT_C = 8
-PORT_D = 2
