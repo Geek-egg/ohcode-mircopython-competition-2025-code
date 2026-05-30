@@ -44,22 +44,24 @@ def motor_stop(motor_id):
     stop_bytes = ustruct.pack("<f", 0)
     i2c.writeto(16, bytes([motor_id * 4]) + stop_bytes)
 
-def motor_forward_dual(motor_id1, motor_id2, speed=50, duration=0):
-    print(f"motor {motor_id1},{motor_id2} forward {speed}")
-    spd_bytes = ustruct.pack("<f", speed)
-    i2c.writeto(16, bytes([motor_id1 * 4]) + spd_bytes)
-    i2c.writeto(16, bytes([motor_id2 * 4]) + spd_bytes)
+def motor_forward_dual(motor_id1, motor_id2, speed_1=50, speed_2=50, duration=0):
+    print(f"motor {motor_id1},{motor_id2} forward {speed_1},{speed_2}")
+    spd1_bytes = ustruct.pack("<f", speed_1)
+    spd2_bytes = ustruct.pack("<f", speed_2)
+    i2c.writeto(16, bytes([motor_id1 * 4]) + spd1_bytes)
+    i2c.writeto(16, bytes([motor_id2 * 4]) + spd2_bytes)
     if duration > 0:
         time.sleep_ms(duration)
         stop_bytes = ustruct.pack("<f", 0)
         i2c.writeto(16, bytes([motor_id1 * 4]) + stop_bytes)
         i2c.writeto(16, bytes([motor_id2 * 4]) + stop_bytes)
 
-def motor_backward_dual(motor_id1, motor_id2, speed=50, duration=0):
-    print(f"motor {motor_id1},{motor_id2} backward {speed}")
-    spd_bytes = ustruct.pack("<f", -speed)
-    i2c.writeto(16, bytes([motor_id1 * 4]) + spd_bytes)
-    i2c.writeto(16, bytes([motor_id2 * 4]) + spd_bytes)
+def motor_backward_dual(motor_id1, motor_id2, speed_1=50, speed_2=50, duration=0):
+    print(f"motor {motor_id1},{motor_id2} backward {speed_1},{speed_2}")
+    spd1_bytes = ustruct.pack("<f", -speed_1)
+    spd2_bytes = ustruct.pack("<f", -speed_2)
+    i2c.writeto(16, bytes([motor_id1 * 4]) + spd1_bytes)
+    i2c.writeto(16, bytes([motor_id2 * 4]) + spd2_bytes)
     if duration > 0:
         time.sleep_ms(duration)
         stop_bytes = ustruct.pack("<f", 0)

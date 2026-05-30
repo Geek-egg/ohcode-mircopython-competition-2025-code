@@ -10,21 +10,25 @@ sum_sensor = 0
 isFinished = False
 
 
-black = [3622, 3629, 2820, 3310]
-white = [210, 240, 182, 186]
+black = [3622, 3629, 2820, 3310]  #黑色阈值
+white = [210, 240, 182, 186]  #白色阈值
 sensor_val = [0, 0, 0, 0]
 
+
 kp = 12
-ki = 0.0
+ki = 0
 kd = 5
-cross_threshold = 3.7
+cross_threshold = 3.4   # 传感器阈值
 
 
 
-
+#灰度值映射
 def map_gray(gray,min_gray,max_gray,max_out):
     return (gray -min_gray) / (max_gray-min_gray) * max_out
 
+
+
+# PID控制
 def pid_control(error, kp, ki, kd, lasterror):
     p_term = kp * error
     i_term = ki * error
@@ -33,16 +37,91 @@ def pid_control(error, kp, ki, kd, lasterror):
 
     return pid_output
 
-def turn_left():
-    hardware.motor_forward_dual(0, 2, 30, 1000)
+
+def turn_left(speed=45):
+    oled.clear()
+    
+    
+
+    hardware.motor_forward_dual(0,2,-speed,speed)
+    time.sleep(0.1)
+    isFinished = False
+    gray = hardware.getgray()
+    while not isFinished:
+        l2r1_sensor = 0
+        
+        
+
+
+        gray = hardware.getgray()
+
+        for i in range(1,3):
+            sensor_val[i] = gray[i]
+            l2r1_sensor += map_gray(sensor_val[i],white[i],black[i],1)
+            print(f"l2r1_sensor: {l2r1_sensor}")
+            oled.show_by_line(f"l2r1_sensor: {l2r1_sensor}", 2, 0)
+            oled.show_by_line(f"l2{gray[1]}", 3, 0)
+            oled.show_by_line(f"r1{gray[2]}", 4, 0)
+
+            if l2r1_sensor > 1.50 and l2r1_sensor < 2.0:
+                isFinished = True
+                oled.show_by_line(f"Turn Left is Finished", 1, 1)
+                oled.flush()
+                
+        if isFinished:
+            hardware.motor_stop(0)
+            hardware.motor_stop(2)
+        #hardware.motor_forward_dual(0,2,speed,-speed)
+            # pass
+
+def turn_right(speed=45):
+    oled.clear()
+    
+    
+
+    hardware.motor_forward_dual(0,2,speed,-speed)
+    time.sleep(0.1)
+    isFinished = False
+    gray = hardware.getgray()
+    while not isFinished:
+        l2r1_sensor = 0
+        
+        
+
+
+        gray = hardware.getgray()
+
+        for i in range(1,3):
+            sensor_val[i] = gray[i]
+            l2r1_sensor += map_gray(sensor_val[i],white[i],black[i],1)
+            print(f"l2r1_sensor: {l2r1_sensor}")
+            oled.show_by_line(f"l2r1_sensor: {l2r1_sensor}", 2, 0)
+            oled.show_by_line(f"l2{gray[1]}", 3, 0)
+            oled.show_by_line(f"r1{gray[2]}", 4, 0)
+
+            if l2r1_sensor > 1.50 and l2r1_sensor < 2.0:
+                isFinished = True
+                oled.show_by_line(f"Turn Right is Finished", 1, 1)
+                oled.flush()
+                
+        if isFinished:
+            hardware.motor_stop(0)
+            hardware.motor_stop(2)
+        #hardware.motor_forward_dual(0,2,speed,-speed)
+            # pass
+            
+
+    
+
 
 def pid_forward(target_cross_count:int):
-        
+        oled.clear()
+        oled.show("forward")
         lasterror = 0
         crossing_count = 0
         isFinished = False
 
-        base_speed = 35
+        base_speed = 65
 
         
         while not isFinished:
@@ -53,15 +132,18 @@ def pid_forward(target_cross_count:int):
                 sum_sensor += sensor_val[i]
                 if sum_sensor > cross_threshold:
                     crossing_count += 1
-                    if crossing_count >= target_cross_count:
+                    if crossing_count >= target_cross_count :
                         isFinished = True
                         i = 4
                         
-      
+            if isFinished:
+                hardware.motor_stop(0)
+                hardware.motor_stop(2)
+                break
             # 计算误差
 
             error = -3 * sensor_val[0] + -1 * sensor_val[1] + 1 * sensor_val[2] + 3 * sensor_val[3]
-            base_speed = 60
+
             
             pid_output = pid_control(error, kp, ki, kd, lasterror)
             
@@ -80,9 +162,7 @@ def pid_forward(target_cross_count:int):
             oled.show_by_line(f"R:{int(right_speed)}", 3, 1)
             oled.show_by_line(f"Cross:{crossing_count}", 4, 1)
             oled.flush()
-            if isFinished:
-                hardware.motor_stop(0)
-                hardware.motor_stop(2)
+
 
 
 class ModeManager:
@@ -198,6 +278,12 @@ class ModeManager:
         oled.clear()
         oled.show("预设模式")
         time.sleep(1)
+
+        print("forward")
         pid_forward(3)
+        print("turn left")
+        turn_right()
+        print("forward")
+        pid_forward(2)
         
         
